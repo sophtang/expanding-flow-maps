@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Expanding Flow Maps - Tang, Chatterjee">
+    <meta name="description"
+        content="Expanding Flow Maps (EFMs) introduce few-step generative models over continuous, discrete, and multi-modal data with variable dimensionality, factoring the flow map into a learned expand operator that augments the state with new coordinates or tokens and a transport map that pushes the expanded state forward along an expanding interpolant. Validated on molecular conformer generation, molecular graph generation, and language modeling.">
+    <meta name="keywords"
+        content="flow maps, generative flows, expanding interpolant, few-step generation, variable-length generation, discrete diffusion, molecular conformer generation, molecular graph generation, language modeling, stochastic interpolants, consistency models, piecewise-deterministic Markov process, machine learning">
+    <meta name="author" content="Sophia Tang, Pranam Chatterjee">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Chatterjee Lab">
+    <meta property="og:title" content="Expanding Flow Maps">
+    <meta property="og:description"
+        content="Expanding Flow Maps (EFMs) distill expanding generative flows into efficient few-step generative models for variable-dimensional continuous, discrete, and multi-modal data, validated on molecular conformer generation, molecular graph generation, and language modeling.">
+    <meta property="og:url" content="https://sophtang.github.io/ExpandingFlowMaps">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Expanding Flow Maps">
+    <meta property="article:author" content="Sophia Tang">
+    <meta property="article:tag" content="flow maps">
+    <meta property="article:tag" content="variable-length generation">
+
+    <!-- Academic/Research Specific -->
+    <meta name="citation_title" content="Expanding Flow Maps">
+    <meta name="citation_author" content="Tang, Sophia">
+    <meta name="citation_author" content="Chatterjee, Pranam">
+    <meta name="citation_publication_date" content="2026">
+    <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems">
+    <meta name="citation_arxiv_id" content="2607.21585">
+    <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2607.21585">
+
+    <!-- Additional SEO -->
+    <meta name="theme-color" content="#6B67EE">
+    <meta name="msapplication-TileColor" content="#6B67EE">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://ajax.googleapis.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <title>Expanding Flow Maps</title>
+
+    <!-- Favicon and App Icons -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+    <link rel="apple-touch-icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+
+    <!-- Critical CSS - Load synchronously -->
+    <link rel="stylesheet" href="static/css/bulma.min.css">
+    <link rel="stylesheet" href="static/css/index.css">
+
+    <!-- Non-critical CSS - Load asynchronously -->
+    <link rel="preload" href="static/css/bulma-carousel.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="static/css/bulma-slider.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="static/css/fontawesome.all.min.css" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+
+    <!-- Fallback for browsers that don't support preload -->
+    <noscript>
+        <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+        <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+        <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    </noscript>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], ignoredClasses: ['sample-card__text']});"></script>
+
+    <!-- Defer non-critical JavaScript -->
+    <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script defer src="static/js/fontawesome.all.min.js"></script>
+    <script defer src="static/js/bulma-carousel.min.js"></script>
+    <script defer src="static/js/bulma-slider.min.js"></script>
+    <script defer src="static/js/index.js"></script>
+
+    <!-- Structured Data for Academic Papers -->
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Expanding Flow Maps",
+    "description": "Expanding Flow Maps (EFMs) introduce a unified framework for few-step generative modeling over continuous, discrete, and multi-modal data with variable dimensionality, factoring the flow map into a learned expand operator and a transport map over an expanding interpolant between distributions of increasing dimensionality.",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Sophia Tang",
+        "affiliation": { "@type": "Organization", "name": "University of Pennsylvania" }
+      },
+      {
+        "@type": "Person",
+        "name": "Pranam Chatterjee",
+        "affiliation": { "@type": "Organization", "name": "University of Pennsylvania" }
+      }
+    ],
+    "url": "https://sophtang.github.io/ExpandingFlowMaps",
+    "image": "https://sophtang.github.io/ExpandingFlowMaps/static/images/Fig1.png",
+    "keywords": ["flow maps", "generative flows", "expanding interpolant", "few-step generation", "variable-length generation", "discrete diffusion", "molecular conformer generation", "molecular graph generation", "language modeling"],
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT"
+  }
+  </script>
+</head>
+
+<body>
+
+    <!-- Scroll Progress Bar -->
+    <div class="scroll-progress" id="scrollProg"></div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <main id="main-content">
+
+        <!-- Hero / Title -->
+        <section class="hero">
+            <div class="hero-body">
+                <div class="container is-max-desktop">
+                    <div class="columns is-centered">
+                        <div class="column has-text-centered">
+                            <h1 class="title is-1 publication-title hero-fade hero-fade-1">Expanding Flow Maps</h1>
+                            <p class="publication-venue hero-fade hero-fade-2">NeurIPS 2026</p>
+                            <div class="is-size-5 publication-authors hero-fade hero-fade-2">
+                                <span class="author-block">
+                                    <a href="https://sophtang.github.io/" target="_blank">Sophia
+                                        Tang</a><sup>1</sup>,</span>
+                                <span class="author-block">
+                                    <a href="https://www.chatterjeelab.com/" target="_blank">Pranam
+                                        Chatterjee</a><sup>1,2</sup>
+                                </span>
+                            </div>
+
+                            <div class="is-size-5 publication-authors hero-fade hero-fade-3">
+                                <span class="author-block"><sup>1</sup>Department of Computer and Information Science,
+                                    University of Pennsylvania &nbsp;&nbsp;</span>
+                                <br>
+                                <span class="author-block"><sup>2</sup>Department of Bioengineering, University of
+                                    Pennsylvania</span>
+                            </div>
+
+                            <div class="column has-text-centered hero-fade hero-fade-4">
+                                <nav class="publication-links" aria-label="Publication links">
+                                    <span class="link-block">
+                                        <a href="https://arxiv.org/pdf/2607.21585" target="_blank" rel="noopener noreferrer"
+                                            class="external-link button is-normal is-rounded is-dark"
+                                            title="Read the paper PDF on arXiv">
+                                            <span class="icon"><i class="fas fa-file-pdf" aria-hidden="true"></i></span>
+                                            <span>Paper</span>
+                                        </a>
+                                    </span>
+                                    <span class="link-block">
+                                        <a href="https://github.com/sophtang/ExpandingFlowMaps" target="_blank"
+                                            rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark"
+                                            title="View the Expanding Flow Maps code on GitHub">
+                                            <span class="icon"><i class="fab fa-github" aria-hidden="true"></i></span>
+                                            <span>Code</span>
+                                        </a>
+                                    </span>
+                                    <span class="link-block">
+                                        <a href="https://www.alphaxiv.org/abs/2607.21585" target="_blank"
+                                            rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark"
+                                            title="Read the abstract on alphaXiv">
+                                            <span class="icon"><i class="fas fa-file-alt" aria-hidden="true"></i></span>
+                                            <span>alphaXiv</span>
+                                        </a>
+                                    </span>
+                                    <span class="link-block">
+                                        <a href="#BibTeX" class="external-link button is-normal is-rounded is-dark"
+                                            title="Jump to the BibTeX citation">
+                                            <span class="icon"><i class="fas fa-quote-left" aria-hidden="true"></i></span>
+                                            <span>BibTeX</span>
+                                        </a>
+                                    </span>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Teaser Figure -->
+        <section class="hero teaser">
+            <div class="container is-max-desktop">
+                <div class="hero-body has-text-centered hero-fade hero-fade-5">
+                    <video autoplay loop muted playsinline
+                        poster="static/images/efm.gif"
+                        aria-label="Expanding Flow Maps overview: step from a lower-dimensional state to a higher-dimensional state by applying the expand operator with augmented noise, then the transport map in the augmented space"
+                        style="max-width: 100%; height: auto;">
+                        <source src="static/images/efm-fast.mp4" type="video/mp4">
+                        <img src="static/images/efm.gif"
+                            alt="Expanding Flow Maps overview: step from a lower-dimensional state to a higher-dimensional state by applying the expand operator with augmented noise, then the transport map in the augmented space"
+                            style="max-width: 100%; height: auto;">
+                    </video>
+                    <h2 class="subtitle has-text-centered" style="margin-top: 1.5rem; font-size: 1.35rem; line-height: 1.4; letter-spacing: 0em;">
+                        <strong>Expanding Flow Maps (EFMs)</strong> 🌊 are a new class of <em>few-step generative
+                        models</em> for data whose <em>output size is itself learned</em>. Each map factors into an
+                        <strong>expand operator</strong>, which augments the state with new coordinates or tokens, and a
+                        <strong>transport map</strong>, which pushes the expanded state forward along an
+                        <em>expanding interpolant</em>, recovering fixed-canvas flow maps as the special case where
+                        the expand operator is the identity.
+                    </h2>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Abstract -->
+        <section class="section hero is-light">
+            <div class="container is-max-desktop">
+                <div class="columns is-centered has-text-centered">
+                    <div class="column is-four-fifths reveal">
+                        <h2 class="title is-3">Abstract</h2>
+                        <div class="content has-text-justified">
+                            <p>
+                                <strong>Flow-based generative models</strong> have enabled remarkable progress in fast and
+                                controllable generation across continuous and discrete state spaces, yet existing
+                                parameterizations are constrained to <em>fixed dimensions</em> or <em>fixed sequence
+                                lengths</em>. Here, we introduce <strong>Expanding Generative Flows (EFlows)</strong>, which
+                                define flows between distributions of <em>increasing dimensionality</em> along an expanding
+                                interpolant that grows the state by augmenting it with conditional noise.
+                            </p>
+                            <p>
+                                Building on this construction, we propose <strong>Expanding Flow Maps (EFMs)</strong>, a new
+                                class of flow maps that distill the expanding interpolant into efficient few-step generative
+                                models. Each EFM factors the map between any two timesteps into two learnable operations, an
+                                <em>expand operator</em>, which augments the state space with new coordinates or tokens
+                                conditioned on the current state, and a <em>transport map</em>, which pushes the expanded
+                                state forward along the interpolant. Composing these operators yields a single map that
+                                jointly <strong>expands</strong> and <strong>denoises</strong> the state, recovering existing
+                                fixed-canvas flows and flow maps as the special case in which the expand operator is the
+                                identity. We further extend the framework to the discrete simplex, enabling
+                                <strong>variable-size graph generation</strong> and <strong>variable-length sequence
+                                generation</strong>. Across both continuous and discrete modalities, we establish EFlows and
+                                EFMs as a principled framework for settings in which output size is itself a learned,
+                                controllable degree of freedom.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Key Contributions -->
+        <section class="section">
+            <div class="container is-max-desktop">
+                <div class="columns is-centered">
+                    <div class="column is-full-width reveal">
+                        <h2 class="title is-3 has-text-centered">Key Contributions</h2>
+                        <div class="content has-text-justified">
+                            <ul>
+                                <li><strong>Expanding Generative Flows.</strong> We introduce <strong>Expanding Generative
+                                    Flows (EFlows)</strong>, a class of generative models defined on an <em>expanding
+                                    interpolant</em> between distributions of increasing dimensionality. We formulate it as
+                                    a <em>piecewise-deterministic Markov process</em> combining a transport term that
+                                    describes smooth denoising with a jump kernel that describes jumping to higher
+                                    dimensionalities.</li>
+                                <li><strong>Expanding Flow Maps.</strong> We derive the <strong>Expanding Flow Map
+                                    (EFM)</strong>, which jumps between arbitrary points along the expanding interpolant by
+                                    composing an <em>expand operator</em>, which augments a state with conditional noise, and
+                                    a <em>transport map</em>, which pushes the augmented state forward over the time interval
+                                    toward the target distribution.</li>
+                                <li><strong>Discrete Expanding Flows and Maps.</strong> We extend expanding generative flows
+                                    and flow maps to the <strong>discrete simplex</strong>, formulating expansion as
+                                    insertions along a sequence or graph and unlocking <strong>few-step variable-length
+                                    discrete generation</strong> in regimes where standard flow-based methods do not apply.</li>
+                                <li>Through experiments on <strong>molecular conformer generation</strong>, <strong>molecular
+                                    graph generation</strong>, and <strong>language modeling</strong>, we establish EFlows
+                                    and EFMs as a <em>single, unified recipe</em> for variable-dimensional generation across
+                                    domains and at any sampling budget.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Method Overview -->
+        <section class="section hero is-light">
+            <div class="container is-max-desktop">
+                <div class="columns is-centered" style="margin-top: 2rem;">
+                    <div class="column is-full-width">
+                        <h2 class="title is-3 has-text-centered reveal">Overview of Framework</h2>
+                        <div class="content has-text-justified">
+
+                            <h3 class="title is-4 reveal">🌊 Expanding Generative Flows</h3>
+                            <p class="reveal">
+                                The key limitation of standard flows is that the state space is fixed at initialization. We
+                                overcome this by defining generative flows between distributions of <em>different
+                                dimensionality</em>, specifically where the source has <strong>lower
+                                dimensionality</strong> than the target. We replace the fixed dimension $d$ with a
+                                non-decreasing schedule $d(t):[0,1]\to\mathbb{N}$, so the marginal $p_t\in\mathcal{P}(\mathbb{R}^{d(t)})$
+                                lives on a state space whose dimensionality grows along the trajectory.
+                            </p>
+                            <div class="math-box reveal">
+                                $$\mathcal{P}(\mathbb{R}^{d(0)})\ni p_0 \to \dots \to p_s \to \dots \to p_t \to \dots \to p_1 \in \mathcal{P}(\mathbb{R}^{d(1)}), \quad d(s) \le d(t) \;\; \forall\, 0 \le s < t \le 1$$
+                            </div>
+                            <p class="reveal">
+                                Because the source $\boldsymbol{x}_s\in\mathbb{R}^{d(s)}$ and target
+                                $\boldsymbol{x}_t\in\mathbb{R}^{d(t)}$ live in spaces of different dimension, no
+                                fixed-dimension velocity field can transport $p_s$ to $p_t$. We resolve this by
+                                <strong>augmenting</strong> the source with noise drawn from a tractable conditional
+                                distribution $p_{\epsilon|s,t}\in\mathcal{P}(\mathbb{R}^{d(t)-d(s)})$, lifting it to the
+                                target dimension before transport.
+                            </p>
+                            <div class="math-box reveal">
+                                $$p^{\epsilon}_{s,t} := p_s \otimes p_{\epsilon|s,t} \in \mathcal{P}(\mathbb{R}^{d(t)}), \qquad (X_{s,t})_{\#}\, p^{\epsilon}_{s,t} = p_t$$
+                            </div>
+                            <p class="reveal">
+                                Because the state jumps to a higher dimension at each insertion, the two-stage
+                                expand-then-transport process is not a classical flow. We instead unify expansion and
+                                transport as a single <strong>piecewise-deterministic Markov process (PDMP)</strong> on the
+                                disjoint union of spaces $\mathcal{M} := \bigsqcup_t \mathbb{R}^{d(t)}$, whose generator
+                                combines a <em>transport term</em> for smooth denoising with a <em>jump kernel</em> for
+                                dimensionality increases.
+                            </p>
+                            <div class="math-box reveal">
+                                $$\mathcal{L}_t f(\boldsymbol{x}) = \underbrace{b_t(\boldsymbol{x})\cdot\nabla f(\boldsymbol{x})}_{\text{transport}} + \underbrace{\lambda_t(\boldsymbol{x})\int\big(f(\mathcal{E}_t(\boldsymbol{x},\boldsymbol{\epsilon}))-f(\boldsymbol{x})\big)\, p_{\epsilon\mid t}(d\boldsymbol{\epsilon})}_{\text{jumps (insertion intensity } \lambda_t)}$$
+                            </div>
+
+                            <hr class="reveal" style="border:none; height:2px; background:linear-gradient(90deg, transparent, #6B67EE, transparent); opacity:.55; margin:2.75rem 0;">
+
+                            <h3 class="title is-4 reveal">🌊 Expand Operator</h3>
+                            <p class="reveal">
+                                The <strong>expand operator</strong> $\mathcal{E}_{s,t}$ combines the existing coordinates
+                                of $\boldsymbol{x}_s$ with the latent coordinates of the augmented noise $\boldsymbol{\epsilon}$
+                                according to a placement scheme.
+                            </p>
+                            <div class="math-box reveal">
+                                $$\mathcal{E}_{s,t}(\boldsymbol{x}_s, \boldsymbol{\epsilon}): \mathbb{R}^{d(s)} \times \mathbb{R}^{d(t)-d(s)} \to \mathbb{R}^{d(t)}, \quad \boldsymbol{\epsilon} \sim p_{\epsilon|s,t}$$
+                            </div>
+                            <p class="reveal">
+                                It admits several instantiations depending on where new coordinates are placed.
+                            </p>
+                            <ul>
+                                <li><strong>Concatenation.</strong> Append new coordinates to the end of the state,
+                                    natural for autoregressive sequence generation or extending a point cloud.</li>
+                                <li><strong>Positional Insertion.</strong> Interleave new entries at a subset of positions
+                                    within the augmented state, suitable for any-length sequence generation or
+                                    infilling.</li>
+                                <li><strong>Child Expansion.</strong> Attach each new coordinate to a parent entry of
+                                    $\boldsymbol{x}_s$ and initialize it relative to that parent, $\boldsymbol{x}_s^\epsilon[i] = \boldsymbol{x}_s[\mathrm{pa}(i)] + \sigma\boldsymbol{\epsilon}_i$,
+                                    suitable for coarse-to-fine generation on structured states (e.g. resolving
+                                    hydrogens around a heavy-atom backbone).</li>
+                            </ul>
+                            <p class="reveal">
+                                Since newly inserted dimensions are instantiated at different times, each component $i$
+                                carries a <strong>local time coordinate</strong> $t_i = (t - t_i^{\text{ins}})/(1 - t_i^{\text{ins}}) \in [0,1]$,
+                                initialized at $t_i = 0$ at its insertion time $t_i^{\text{ins}}$.
+                            </p>
+
+                            <hr class="reveal" style="border:none; height:2px; background:linear-gradient(90deg, transparent, #6B67EE, transparent); opacity:.55; margin:2.75rem 0;">
+
+                            <h3 class="title is-4 reveal">🌊 Expanding Flow Map</h3>
+                            <p class="reveal">
+                                The <strong>Expanding Flow Map (EFM)</strong> transports between two states along the
+                                expanding interpolant in a <em>single</em> learned step, jointly increasing dimensionality
+                                and pushing the flow forward in time. It is the composition of the expand operator and a
+                                fixed-dimensional flow map in the augmented space.
+                            </p>
+                            <div class="math-box reveal">
+                                $$\Phi_{s,t}(\boldsymbol{x}_s) := X_{s,t}(\mathcal{E}_{s,t}(\boldsymbol{x}_s)) = \mathcal{E}_{s,t}(\boldsymbol{x}_s) + (t-s)\, v_{s,t}(\mathcal{E}_{s,t}(\boldsymbol{x}_s)), \quad \forall s,t \in [0,1]$$
+                            </div>
+                            <p class="reveal">
+                                where $\Phi_{s,t}:\mathbb{R}^{d(s)}\to\mathbb{R}^{d(t)}$ and $v_{s,t}$ is the average
+                                velocity in the augmented state space. The EFM satisfies the same <em>tangent</em> and
+                                <em>consistency</em> (Lagrangian, Eulerian, semigroup) identities as fixed-dimensional flow
+                                maps, with the only difference being that velocities act on the <strong>expanded
+                                state</strong> $\mathcal{E}_{s,t}(\boldsymbol{x})\in\mathbb{R}^{d(t)}$. These translate into
+                                Lagrangian (LSD), Eulerian (ESD), and progressive/semigroup (PSD) self-distillation
+                                objectives that jointly train the expand operator $\hat{\mathcal{E}}_{s,t}$ and the velocity
+                                $\hat{v}_{s,t}$.
+                            </p>
+                            <p class="reveal">
+                                A notable property is that the EFM defines a <strong>stochastic flow map</strong>: the
+                                randomness from the conditional noise injection induces a <em>distribution over
+                                trajectories</em>, recovering the posterior $p_{t|s}(\cdot\mid\boldsymbol{x}_s) =
+                                (\Phi_{s,t}(\boldsymbol{x}_s))_{\#}\, p_{\epsilon|s,t}$ and enabling direct lookahead to all
+                                possible future states rather than a single deterministic trajectory.
+                            </p>
+
+                            <hr class="reveal" style="border:none; height:2px; background:linear-gradient(90deg, transparent, #6B67EE, transparent); opacity:.55; margin:2.75rem 0;">
+
+                            <h3 class="title is-4 reveal">🌊 Discrete Expanding Flow Maps</h3>
+                            <p class="reveal">
+                                The framework is naturally positioned for <strong>any-length discrete generation</strong>,
+                                where a sequence or graph expands from a single token or node into a full sample. We define
+                                an expanding interpolant whose intermediate states grow in length via an
+                                <em>insertion schedule</em> $\alpha_t$, and learn a two-time <strong>insertion
+                                expectation</strong> $\hat{\mathcal{I}}_{s,t}(\boldsymbol{x}_s)[i]$, the expected
+                                number of tokens inserted into gap $i$ over $(s,t]$, trained with a Poisson-NLL
+                                insertion loss on both diagonal and off-diagonal time pairs. At inference, the
+                                <strong>discrete expand operator</strong> inserts $\ell_i$ latent tokens per gap, drawn from
+                                the exact conditional law of the interpolant, a <strong>Binomial</strong> over the
+                                remaining token budget.
+                            </p>
+                            <figure class="wrap-figure wrap-figure--half reveal">
+                                <img src="static/images/Fig2.png"
+                                    alt="Discrete Expanding Flow Maps: latent tokens are inserted via the expand operator and denoised via the transport map defined with the mean denoiser">
+                                <figcaption>
+                                    <strong>Discrete Expanding Flow Maps.</strong> Latent tokens are inserted via the expand
+                                    operator $\mathcal{E}_{s,t}$ and denoised via the transport map defined with the mean
+                                    denoiser $\psi_{s,t}$.
+                                </figcaption>
+                            </figure>
+                            <div class="math-box reveal">
+                                $$\mathcal{E}_{s,t}(\boldsymbol{x}_s) = \left[\bigoplus_{i=1}^{d(s)} \left( \boldsymbol{x}_0^{\ell_i} \oplus \boldsymbol{x}_s^i \right)\right] \oplus \boldsymbol{x}_0^{\ell_{d(s)+1}}, \quad \ell_i \sim \texttt{Binomial}\!\left(L - n_s,\ \tfrac{\hat{\mathcal{I}}_{s,t}(\boldsymbol{x}_s)[i]}{L - n_s}\right)$$
+                            </div>
+                            <p class="reveal">
+                                For <em>many-step</em> sampling the Binomial converges to the Poisson jump law of the PDMP,
+                                while for <em>few-step</em> sampling, where the operator must produce the whole
+                                sequence in one jump, the Binomial concentrates on the exact count with vanishing
+                                variance, avoiding the unbounded variance of the Poisson limit. Substituting the
+                                <em>expanding mean denoiser</em> into the flow map yields the <strong>discrete expanding flow
+                                map</strong>, which jointly inserts and denoises tokens toward the target one-hot
+                                distribution.
+                            </p>
+                            <div class="math-box reveal">
+                                $$\Phi_{s,t}(\boldsymbol{x}_s) = \frac{1-t}{1-s}\,\mathcal{E}_{s,t}(\boldsymbol{x}_s) + \frac{t-s}{1-s}\,\psi_{s,t}(\mathcal{E}_{s,t}(\boldsymbol{x}_s))$$
+                            </div>
+                            <p class="reveal">
+                                Since the mean denoiser $\hat{\psi}\in\Delta^{V-1}$, the discrete consistency identities are
+                                enforced via <strong>cross-entropy</strong> analogs of the Lagrangian, Eulerian, and
+                                semigroup objectives, jointly training $\hat{\mathcal{E}}$ and $\hat{\psi}$ for few-step
+                                variable-length generation.
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Experiments -->
+        <section class="section">
+            <div class="container is-max-desktop">
+                <div class="columns is-centered">
+                    <div class="column is-full-width">
+
+                        <h2 class="title is-3 has-text-centered reveal">Experiments</h2>
+                        <div class="content has-text-justified reveal">
+                            <p>
+                                A single framework, <strong>EFlow</strong> and its distilled <strong>EFM</strong>, should
+                                extend across very different kinds of data whenever the output size is itself uncertain. The
+                                learned expand operator <em>allows the dimension to grow dynamically along the
+                                trajectory</em>, so neither the number of new coordinates nor <strong>where</strong> they are
+                                placed has to be fixed in advance. We test that generality on three deliberately dissimilar
+                                domains (continuous 3D <strong>molecular conformers</strong>, fully discrete <strong>molecular
+                                graphs</strong>, and <strong>variable-length text</strong>), each recast as the same
+                                expand-and-transport process over a canvas that grows as it generates.
+                            </p>
+                        </div>
+
+                        <!-- Molecular Conformer Generation -->
+                        <h3 class="title is-4 reveal">Coarse-to-Fine Molecular Conformer Generation ⚛️</h3>
+                        <div class="content has-text-justified reveal">
+                            <p>
+                                Our first domain is <em>continuous 3D geometry</em>: predicting molecular conformers on
+                                <strong>GEOM-QM9</strong> and <strong>GEOM-Drugs</strong>. Here a conformer becomes a
+                                <em>coarse-to-fine expanding interpolant</em>. The heavy-atom backbone is denoised from
+                                Gaussian noise and frozen, then the hydrogens are inserted and resolved around it, the
+                                deterministic <em>child-expansion</em> case of the expand operator. An optional low-noise
+                                refiner sharpens local geometry, and distillation collapses the flow
+                                into a few-step <strong>EFM</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table 1: Molecular Conformer Generation -->
+        <section class="section" style="padding-top: 0; padding-bottom: 3rem; border-top: none;">
+            <div class="container reveal" style="max-width: 1100px;">
+                <div style="
+                    background: var(--background-secondary);
+                    border: 1.5px solid var(--border-color);
+                    border-radius: var(--border-radius-lg);
+                    padding: 1.5rem;
+                    box-shadow: var(--shadow-md);
+                    overflow-x: auto;
+                ">
+                    <p style="font-size: 0.82rem; margin-bottom: 1rem; color: var(--text-secondary); font-family: 'Lora', serif;">
+                        <strong>Table 1. Molecular conformer generation on GEOM-QM9 and GEOM-Drugs.</strong> Comparison
+                        against state-of-the-art multi-step diffusion models. Each cell reports Mean&thinsp;/&thinsp;Median.
+                        <strong>+R</strong> indicates sampling with 10 additional coordinate-refinement steps.
+                        <strong>Highlighted</strong> rows are <strong>ours</strong>. <strong>Bold</strong> is best,
+                        <u>underline</u> is second-best.
+                    </p>
+                    <table class="table is-bordered is-hoverable is-fullwidth" style="
+                        font-size: 0.72rem;
+                        text-align: center;
+                        font-family: 'Lora', serif;
+                        background: white;
+                        margin-bottom: 0;
+                        white-space: nowrap;
+                    ">
+                        <thead>
+                            <tr style="background: var(--gradient-primary);">
+                                <th rowspan="2" style="color: white; border-color: #5a56cc; padding: 0.5rem 0.6rem; vertical-align: middle;">Model</th>
+                                <th rowspan="2" style="color: white; border-color: #5a56cc; padding: 0.5rem 0.6rem; vertical-align: middle;">Steps</th>
+                                <th colspan="4" style="color: white; border-color: #5a56cc; padding: 0.5rem 0.6rem;">GEOM-QM9 ($\delta=0.5$ Å)</th>
+                                <th colspan="4" style="color: white; border-color: #5a56cc; padding: 0.5rem 0.6rem;">GEOM-Drugs ($\delta=1.25$ Å)</th>
+                            </tr>
+                            <tr style="background: var(--gradient-primary);">
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">COV-R (&uarr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">AMR-R (&darr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">COV-P (&uarr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">AMR-P (&darr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">COV-R (&uarr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">AMR-R (&darr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">COV-P (&uarr;)</th>
+                                <th style="color: white; border-color: #5a56cc; padding: 0.4rem 0.5rem;">AMR-P (&darr;)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: rgba(107,103,238,0.06);">
+                                <td colspan="10" style="text-align:left; font-style:italic;">Multi-Step Diffusion</td>
+                            </tr>
+                            <tr>
+                                <td>GeoDiff</td><td>500</td>
+                                <td>87.80/93.66</td><td>0.318/0.322</td><td>46.25/45.02</td><td>0.617/0.511</td>
+                                <td>64.12/75.56</td><td>1.144/1.130</td><td>43.16/42.02</td><td>1.381/1.331</td>
+                            </tr>
+                            <tr>
+                                <td>SubgDiff</td><td>500</td>
+                                <td><strong>89.40</strong>/<u>94.39</u></td><td><strong>0.254</strong>/<u>0.260</u></td><td>49.21/47.45</td><td>0.503/0.472</td>
+                                <td>74.30/77.87</td><td>1.000/0.991</td><td>&ndash;/&ndash;</td><td>&ndash;/&ndash;</td>
+                            </tr>
+                            <tr>
+                                <td>MSGEN</td><td>1000</td>
+                                <td>88.36/<strong>95.10</strong></td><td><u>0.261</u>/<strong>0.233</strong></td><td>49.54/48.39</td><td>0.493/<strong>0.462</strong></td>
+                                <td>85.06/<strong>97.16</strong></td><td>0.954/0.948</td><td>49.28/48.20</td><td>1.314/1.272</td>
+                            </tr>
+                            <tr style="background: rgba(107,103,238,0.06);">
+                                <td colspan="10" style="text-align:left; font-style:italic;">Multi-Step Expanding Flow</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFlow</strong></td><td>20</td>
+                                <td>88.51/93.01</td><td>0.385/0.359</td><td>53.07/52.27</td><td>0.519/0.489</td>
+                                <td>81.78/90.91</td><td>0.997/0.983</td><td>55.88/61.58</td><td>1.267/1.203</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFlow+R</strong></td><td>30</td>
+                                <td><u>88.87</u>/94.05</td><td>0.321/0.292</td><td><u>54.86</u>/<u>52.38</u></td><td><strong>0.488</strong>/<strong>0.464</strong></td>
+                                <td><u>85.80</u>/93.85</td><td><u>0.907</u>/<u>0.886</u></td><td><u>64.05</u>/<u>70.38</u></td><td><u>1.166</u>/<u>1.100</u></td>
+                            </tr>
+                            <tr style="background: rgba(107,103,238,0.06);">
+                                <td colspan="10" style="text-align:left; font-style:italic;">Few-Step Expanding Flow Map</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFM</strong></td><td>1</td>
+                                <td>69.21/69.23</td><td>0.488/0.464</td><td>32.18/29.09</td><td>0.609/0.579</td>
+                                <td>63.28/72.47</td><td>1.192/1.172</td><td>31.03/26.09</td><td>1.497/1.445</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFM</strong></td><td>2</td>
+                                <td>72.83/74.25</td><td>0.470/0.444</td><td>34.09/31.33</td><td>0.600/0.565</td>
+                                <td>77.21/88.67</td><td>1.074/1.050</td><td>47.14/49.24</td><td>1.348/1.297</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFM</strong></td><td>4</td>
+                                <td>83.62/86.91</td><td>0.417/0.395</td><td>48.76/45.26</td><td>0.541/0.516</td>
+                                <td>81.26/91.13</td><td>1.020/1.003</td><td>53.37/56.72</td><td>1.288/1.235</td>
+                            </tr>
+                            <tr class="efm-row">
+                                <td><strong>EFM+R</strong></td><td>14</td>
+                                <td>87.79/92.01</td><td>0.327/0.305</td><td><strong>55.56</strong>/<strong>53.09</strong></td><td><u>0.489</u>/<u>0.469</u></td>
+                                <td><strong>87.97</strong>/<u>95.45</u></td><td><strong>0.903</strong>/<strong>0.884</strong></td><td><strong>64.67</strong>/<strong>73.25</strong></td><td><strong>1.158</strong>/<strong>1.088</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div><!-- /inner card -->
+            </div><!-- /container -->
+        </section>
+
+        <!-- Generated Conformer Samples -->
+        <section class="section" style="padding-top: 0; padding-bottom: 3rem; border-top: none;">
+            <div class="container reveal" style="max-width: 1100px;">
+                <div class="columns is-variable is-4">
+                    <div class="column is-6 has-text-centered">
+                        <img src="static/images/eflow_drugs_grid.png"
+                            alt="Molecular conformers generated by EFlow on GEOM-Drugs"
+                            style="max-width: 100%; height: auto; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-md);">
+                        <p style="font-size: 0.82rem; margin-top: 0.75rem; color: var(--text-secondary); font-family: 'Lora', serif;">
+                            <strong>EFlow</strong> conformers on GEOM-Drugs.
+                        </p>
+                    </div>
+                    <div class="column is-6 has-text-centered">
+                        <img src="static/images/efm_drugs_grid.png"
+                            alt="Molecular conformers generated by the few-step EFM on GEOM-Drugs"
+                            style="max-width: 100%; height: auto; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-md);">
+                        <p style="font-size: 0.82rem; margin-top: 0.75rem; color: var(--text-secondary); font-family: 'Lora', serif;">
+                            <strong>Few-step EFM</strong> conformers on GEOM-Drugs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Discrete Molecular Graph Generation -->
+        <section class="section" aria-labelledby="qm9-results">
+            <div class="container is-max-desktop">
+                <h3 id="qm9-results" class="title is-4 reveal">Discrete Molecular Graph Generation 🧬</h3>
+                <div class="content has-text-justified reveal">
+                    <p>
+                        On <strong>QM9</strong>, EFlow grows molecular graphs by inserting atoms while jointly denoising
+                        atom and bond types. EFM generates graphs in one or two network function evaluations (NFEs).
+                        At 4 and 10 NFEs, a distilled map handles the initial growth and EFlow completes denoising.
+                    </p>
+                </div>
+                <div class="reveal">
+                    <div class="benchmark-card">
+                        <div class="benchmark-scroll" role="region" aria-labelledby="qm9-benchmark" tabindex="0">
+                            <table class="table is-bordered is-hoverable is-fullwidth benchmark-table benchmark-table--graphs">
+                                <caption id="qm9-benchmark">Table 2. Discrete molecular graph generation on QM9</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Model</th>
+                                        <th scope="col">NFEs</th>
+                                        <th scope="col">Valid (%) &uarr;</th>
+                                        <th scope="col">Unique (%) &uarr;</th>
+                                        <th scope="col">FCD &darr;</th>
+                                        <th scope="col">Baseline</th>
+                                        <th scope="col">Baseline FCD &darr;</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><th scope="row">EFM</th><td>1</td><td>72.8</td><td>98.1</td><td><strong>1.334</strong></td><td>CFM</td><td>2.14</td></tr>
+                                    <tr><th scope="row">EFM</th><td>2</td><td>83.0</td><td>98.0</td><td>0.857</td><td>CFM</td><td><strong>0.49</strong></td></tr>
+                                    <tr><th scope="row">EFlow with distilled growth</th><td>4</td><td>89.5</td><td>97.8</td><td><strong>0.495</strong></td><td>DeFoG</td><td>3.008</td></tr>
+                                    <tr><th scope="row">EFlow with distilled growth</th><td>10</td><td>90.4</td><td>97.9</td><td><strong>0.455</strong></td><td>DeFoG</td><td>1.630</td></tr>
+                                    <tr><th scope="row">EFlow</th><td>50</td><td>97.3</td><td>97.1</td><td>0.329</td><td>DeFoG</td><td><strong>0.260</strong></td></tr>
+                                    <tr><th scope="row">EFlow</th><td>100</td><td>97.6</td><td>97.0</td><td>0.365</td><td>DeFoG</td><td><strong>0.134</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="benchmark-note">
+                        FCD is Fréchet ChemNet Distance. Bold marks the lower FCD at each budget. EFlow and EFM use
+                        10,000 generation attempts per seed and the CFM validation split. CFM reports validation results
+                        and DeFoG reports test results.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Language Modeling -->
+        <section class="section" aria-labelledby="language-results">
+            <div class="container is-max-desktop">
+                <h3 id="language-results" class="title is-4 reveal">Insertion-Based Language Modeling ⚡</h3>
+                <div class="content has-text-justified reveal">
+                    <p>
+                        EFlow and EFM generate variable-length text on the <strong>One Billion Word Benchmark (LM1B)</strong>
+                        and <strong>OpenWebText</strong>. They start with an empty sequence and learn how many tokens to
+                        insert in each gap while denoising the growing sequence. EFM models a distribution over output
+                        lengths while maintaining competitive few-step generation quality. FLM and FMLM generate on
+                        fixed-width canvases.
+                    </p>
+                    <p>
+                        We report GPT-2 Large generative perplexity and within-block token entropy, averaged
+                        over seeds 2 and 3. For each setting we evaluate, we score 200 blocks per seed on LM1B (128 BERT tokens per
+                        block) and 64 on OpenWebText (1,024 GPT-2 tokens per block). LM1B packing retains generated
+                        <code>[CLS]</code> markers in our evaluations. An NFE is one network forward pass, including
+                        passes used for growth.
+                    </p>
+                </div>
+                <div class="benchmark-grid reveal">
+                    <div class="benchmark-card">
+                        <div class="benchmark-scroll" role="region" aria-labelledby="language-multistep" tabindex="0">
+                            <table class="table is-bordered is-hoverable is-fullwidth benchmark-table">
+                                <caption id="language-multistep">Table 3. Multi-step language generation at matched NFEs</caption>
+                                <colgroup span="1"></colgroup>
+                                <colgroup span="2"></colgroup>
+                                <colgroup span="2"></colgroup>
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" scope="col">NFEs</th>
+                                        <th colspan="2" scope="colgroup">EFlow (ours)</th>
+                                        <th colspan="2" scope="colgroup">FLM</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="col">Gen. PPL &darr;</th>
+                                        <th scope="col">Entropy</th>
+                                        <th scope="col">Gen. PPL &darr;</th>
+                                        <th scope="col">Entropy</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="benchmark-group"><th colspan="5" scope="rowgroup">LM1B</th></tr>
+                                    <tr><th scope="row">1024</th><td>91.37</td><td>4.277</td><td><strong>84.52</strong></td><td>4.288</td></tr>
+                                    <tr><th scope="row">512</th><td>91.09</td><td>4.280</td><td><strong>87.96</strong></td><td>4.298</td></tr>
+                                    <tr><th scope="row">256</th><td><strong>85.38</strong></td><td>4.270</td><td>92.72</td><td>4.311</td></tr>
+                                    <tr><th scope="row">128</th><td><strong>81.40</strong></td><td>4.260</td><td>99.29</td><td>4.330</td></tr>
+                                    <tr><th scope="row">64</th><td><strong>60.69</strong></td><td>4.193</td><td>111.30</td><td>4.356</td></tr>
+                                </tbody>
+                                <tbody>
+                                    <tr class="benchmark-group"><th colspan="5" scope="rowgroup">OpenWebText</th></tr>
+                                    <tr><th scope="row">1024</th><td>83.48</td><td>5.413</td><td><strong>61.93</strong></td><td>5.332</td></tr>
+                                    <tr><th scope="row">512</th><td>86.01</td><td>5.427</td><td><strong>69.83</strong></td><td>5.402</td></tr>
+                                    <tr><th scope="row">256</th><td>86.33</td><td>5.435</td><td><strong>84.48</strong></td><td>5.489</td></tr>
+                                    <tr><th scope="row">128</th><td><strong>91.07</strong></td><td>5.470</td><td>106.30</td><td>5.596</td></tr>
+                                    <tr><th scope="row">64</th><td><strong>113.13</strong></td><td>5.555</td><td>156.59</td><td>5.716</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="benchmark-card">
+                        <div class="benchmark-scroll" role="region" aria-labelledby="language-fewstep" tabindex="0">
+                            <table class="table is-bordered is-hoverable is-fullwidth benchmark-table"
+                                aria-describedby="language-fewstep-protocol">
+                                <caption id="language-fewstep">Table 4. Few-step language generation</caption>
+                                <colgroup span="1"></colgroup>
+                                <colgroup span="2"></colgroup>
+                                <colgroup span="2"></colgroup>
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" scope="col">Steps</th>
+                                        <th colspan="2" scope="colgroup">EFM (ours)</th>
+                                        <th colspan="2" scope="colgroup">FMLM (reported)</th>
+                                    </tr>
+                                    <tr>
+                                        <th scope="col">Gen. PPL &darr;</th>
+                                        <th scope="col">Entropy</th>
+                                        <th scope="col">Gen. PPL &darr;</th>
+                                        <th scope="col">Entropy</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="benchmark-group"><th colspan="5" scope="rowgroup">LM1B</th></tr>
+                                    <tr><th scope="row">1</th><td>120.84</td><td>4.161</td><td><strong>119.34</strong></td><td>4.16</td></tr>
+                                    <tr><th scope="row">2</th><td><strong>101.41</strong></td><td>4.226</td><td>110.19</td><td>4.21</td></tr>
+                                    <tr><th scope="row">4</th><td><strong>69.08</strong></td><td>4.205</td><td>98.76</td><td>4.21</td></tr>
+                                </tbody>
+                                <tbody>
+                                    <tr class="benchmark-group"><th colspan="5" scope="rowgroup">OpenWebText</th></tr>
+                                    <tr><th scope="row">1</th><td>170.15</td><td>5.147</td><td><strong>168.30</strong></td><td>5.17</td></tr>
+                                    <tr><th scope="row">2</th><td><strong>117.40</strong></td><td>5.233</td><td>133.29</td><td>5.25</td></tr>
+                                    <tr><th scope="row">4</th><td>113.62</td><td>5.361</td><td><strong>111.31</strong></td><td>5.26</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="benchmark-note" id="language-fewstep-protocol">
+                            EFM uses 2, 3, and 6 NFEs at 1, 2, and 4 sampling steps, respectively.
+                            FMLM scores follow the authors’ original protocol. We score EFM on packed text.
+                            Bold marks the lower listed perplexity in each row.
+                            <a href="https://arxiv.org/html/2602.16813#S5.SS2">FMLM results</a>
+                        </p>
+                    </div>
+                </div>
+                <p class="benchmark-note">
+                    At 1,024 NFEs on OpenWebText, EFlow averages 981.9 tokens before packing.
+                </p>
+
+                <div class="samples-block reveal">
+                    <h4 class="title is-5">Packed generations</h4>
+                    <p class="benchmark-note">
+                        Examples from the released checkpoints, selected for readability. Both models use 128-token blocks
+                        on LM1B and 1,024-token blocks on OpenWebText. Special tokens are hidden in the examples.
+                    </p>
+                    <h5 class="samples-block__label">LM1B</h5>
+                    <div class="sample-grid">
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFlow &middot; 64 NFEs</span>
+                                <span class="sample-card__metrics">43 intervals &middot; 128 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text">
+                                <p>we certainly are quite coming to terms with france's participation in the decider.</p>
+                                <p>the answer is yes, but also hesit admits that his actions reflect everyone's imagination.</p>
+                                <p>some fell over to relatives in the state.</p>
+                                <p>he was at the hospital.</p>
+                                <p>yes.</p>
+                                <p>a lot of fun.</p>
+                                <p>we have nothing.</p>
+                                <p>the go - to guy - a multi - eaters - admitted his show lost its audience for a moment before friday as he revealed plans of about 60.</p>
+                                <p>wherever wherever london is found, is designated a national health day.</p>
+                                <p>i</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 1 step</span>
+                                <span class="sample-card__metrics">2 NFEs &middot; 128 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text">
+                                <p>in a life but others four years ago in this has, of many of these daysers</p>
+                                <p>even official talked to the story old, but ( ap ) - " he was just a good home for a future school.</p>
+                                <p>you are working because of the amount of their that're set for that, in is them, believe you think for economic trying to make.</p>
+                                <p>mccain's plan to the plan to give the a to monday on a run for which show was first hit 17 a year before the six - month war.</p>
+                                <p>is very sorry for us, but there's a huge issue of</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 2 steps</span>
+                                <span class="sample-card__metrics">3 NFEs &middot; 128 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text">
+                                <p>is.</p>
+                                <p>if paul'ss, because it's not about white, he's running, that's called, i we've be special.</p>
+                                <p>" very even as you'd expect the early goal he probably didn't get, " he replied.</p>
+                                <p>, where someone could, at the beginning or the newsroom a click can has a good glaze, including a.</p>
+                                <p>michael, " telephoned officials in sunday that they were not focusing on the south, along with corruption and prices of fuel.</p>
+                                <p>the officials said the black market had a high understanding of what '</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 4 steps</span>
+                                <span class="sample-card__metrics">6 NFEs &middot; 128 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text">
+                                <p>this is growing ; we will be able to have further sanctions.</p>
+                                <p>the governor has just said the program's role in public spending hurts the economy..</p>
+                                <p>so there was not enough for me to match a record label here in 2006.</p>
+                                <p>its collapse was the epic driver of the german economy and as the housing market boomed.</p>
+                                <p>and i just like if he had to admit " we want what needs to be looked like, " but said again he was still</p>
+                                <p>meanwhile, i feel like a staff - employed living in london : our loved one by pretending to be very popular.</p>
+                                <p>he</p>
+                            </div>
+                        </div>
+                    </div>
+                    <h5 class="samples-block__label">OpenWebText</h5>
+                    <div class="sample-grid sample-grid--long">
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFlow &middot; 256 NFEs</span>
+                                <span class="sample-card__metrics">171 intervals &middot; 1,024 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text" tabindex="0" role="region" aria-label="OpenWebText EFlow at 256 NFEs">
+                                <p>it is working on multiple hardware or Linux.&#10;&#10;This way, the simulator is an instance of problem nobody else might solve.&#10;&#10;To perform all system failures on a single plane. However, a simple single pilot could solve the reliability issue.&#10;&#10;A smaller pilot is working though: Normally a pilot would deploy the current flight instead of sending single flight flight, but sometimes it went between 4 and 11 minutes.&#10;&#10;Fitting is not important compared with drones. But it’s useful if pilots ends up contributing at least to full flight operating systems.&#10;&#10;So what’s driving bitcoin?&#10;&#10;The next step for flight Control and Customs can take pilots ranging from $10,500 and grow to roughly $25,000. That number costs them for hours each day if the system they already have on board is cheaper than in training them every one or week (all of which means there’s been a lot of confusion about where bitcoin flight data is being collected, much though what Globe and Mail was able to bring in more detail due to problems in transit (including meters) isn’t where you can see how today’s pilots play.&#10;&#10;So at least eight pilots have been using the Bitcoin range from 20-30 already so they hope to make some progress, but save money by get into the design of the Bitcoin software software that is being deployed during production. That model represents a high price compared to buy%, but every pilot for the Air currently logged into circulation (including generalizations) reports that they got more than 500 full up in the same way through operating at full capacity on June 31, 2015.&#10;&#10;So now we know about the tax system to buy Bitcoin. Is it matter?&#10;&#10;Bitcoin gets a lot more attention in many countries. According to Reuters, nearly a current fleet of bitcoin pilots made service from 2011 to 2011, when Bitcoin switched to the cloud in 2011. Meanwhile the number of pilots looking to buy bitcoin being delivered to the ground last November has by 50%, to the point. However, Bitcoin hass been one of the least expensive digital currencies to be available in the up nine months the IRS suggests.093,500 of bitcoins have been selected from each member’s budget to be the primary bitcoin supplier this year. I’d beager that at least 20 Canadian pilots interestedipped in last November, but there also a few wanted to work with Bitcoin too.&#10;&#10;You can simply leave home with documentation that’s been written about how the members of the organization decide how to operate the system, and it is the truth. Some might believe that there’s not much doubt that Bitcoin wants. Ninety percent have done the way they wish they understand the system’s performance, and there’s some improvement.&#10;&#10;And you can send me these numbers and updated data as needed — spread across the board spectrum. If you like that</p>
+                                <p>'s Speech&#10;&#10;Costa Rica: President Macron's wife Merkel has never been on the record with her team. Now the Mexican government say they are feeling the election when Emmanuel Trudeau has lost to Donald Trump.&#10;&#10;Macudeau has sat across from his press press residence in the New York capital, hoping to tell his message. He has shown that although events throughout the world, things after all time can get the message across of the press, sources they said.&#10;&#10;"It never was in the book, nor happens in this White House," Mont Amaral said.&#10;&#10;Macudeau is returning to his native residence in the morning after 3 months of campaigning.&#10;&#10;Macudeau adds that he is looking on to really trying to do at that and make sure his right to news going beyond the press when he returns as PM next year.&#10;&#10;Every official government office accompanying him has been locked in his lower right White House, visiting them a number of times since the first day voting, but he is now only giving his case of the host country, according to the Mexican media.&#10;&#10;Canada's president has called this a "very good moment". In the U.S.: Is Eighty One? Canada's Macron and Donald Trump wins wrong&#10;&#10;Macudeau has since tweeted 4 interviews in the lead up to election, most of which are reserved for PM Le Pen, who has hyped the Frenchmus test as political correctness and symbol. — to their credit — the start of a presidency that also included a huge victory for Le Trudeau.&#10;&#10;"We have friends down there and we do, it's the French team," Le Trudeau also told me, read over the top from a government warning Trump not to congratulate President Donald Trump until the White House returns.&#10;&#10;"We wake up everybody's phone. We see that first in North America with a two-hour tweet from that Donald Trump. This room is ours."NEW YORK — At outlets across the nation's biggest and growing interest in cable news, reporters are pointing out how often it the press leaves room for a candidate on the stump,</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 1 step</span>
+                                <span class="sample-card__metrics">2 NFEs &middot; 1,024 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text" tabindex="0" role="region" aria-label="OpenWebText EFM at 1 step">
+                                <p>’t going to that anything to put from among them.&#10;&#10;And once again, never thought to set this time compared to the first test created for one year in the game than the other ones.&#10;&#10;Just is a fact interview with was, by B me, it was definitely going be the most difficult to be.&#10;&#10;Gt, who was you having going out but how not?&#10;&#10;Absolutely no. I will be a.&#10;&#10;You think that is’s not enough pay time.&#10;&#10;You’re there, are 3 world(6 and 1-,ley world Mendes, James9,000th, Gretzones, etc more. No, that’s getting to be you return a day — for the — as they knew you had that as they would want themselves for University.&#10;&#10;He took a lot to get a glimpse into each of Fame, and there were certainly some way well than the A. person. The guy has set the big a year ago ahead of W is there’ the number of months at. The National Jr. and he had a glimpse into the bad things, but we has been that maybe his months were and need and just being there in.&#10;&#10;It- the guys who were at a bit moment and that some is still going to a all yet of things known by the US side before. 1w they to� having a busy day and the whole guy who is also known.&#10;&#10;“They had to been seen� � and�It’s in its own day,” said story, trying to — and it’s asking for an afterism about the season,, which was set in preparation for WY in 2012. As a result, everybody has some of the big associated with the country and asked for an interview.&#10;&#10;’t been that you?&#10;&#10;You you had to be able to go to play bad guys and the rest of them that. I’d not this is much if you know it’s part, think you it really wants to say believe it that back, and more importantly than less to you?&#10;&#10;d # answer is, the answer I need things. “I did not take a word that I personally didn’t want you see out what happened to the public. I�Schwartz, for instance, based on yourM, is a joke. I called went “in kind, but “we’” didn’t be seen by everyone.”&#10;&#10;We afar, he saw, and brought them in. This is why. But, when the most than guy, was in his lefta. He�The exact ahead of his place on earth once, the&#10; didn’t run and to be the new day. His all hasI, but we</p>
+                                <p>t good way to way better that his future will be and he all goes out of. But maybe feel sort of is they’re)’s going is to try end even with that move on.&#10;&#10;There’t think back to the new beginning of the 50th major anniversary of came face began.&#10;&#10;I know’ had a few days later. A don’ with the same was released and true.&#10;&#10;’s that man of�re company that the only business of course open is?&#10;&#10;“Not help you”. I think the only work to have private entertainment. It was this. But to sit is, you are and has the voice of what is happening, people. The, in the half-world, which comes in it and made sure It’s like a go to know as much as all as value,”&#10;&#10;You’ the “ event that can tell”, along with once off the stage and too said. “On the work of T! There is the time to meet you can yourself in public meeting.”” there was a joke. To tell us.&#10;&#10;“ the � statewhat we have as a whole. you aren’t end at the moment so I feel at much wants you to use the time to make the end of what you see. Fareed �yem in the saying at least all. “When you we know we’s ( or because of the most of time, you need more need is. And enough at the home,”Sin said. Which was what he should learn from. As time though in someone’s run on at you once a time at (i-’t said.&#10;&#10;So It’s a busy week, with me going. There from his house, light. has two hours of 30 minutes at a minute or so more people’ try to be the show at the White President, etc. A was an 80% to be much security.&#10;&#10;Oh, wait</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 2 steps</span>
+                                <span class="sample-card__metrics">3 NFEs &middot; 1,024 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text" tabindex="0" role="region" aria-label="OpenWebText EFM at 2 steps">
+                                <p>’m community’s every day in London. Even the Tories have been white in London – and year Cameron’s numbers have even out�&#10;&#10;He everyoneles; there's no longer is a new leader. “Tell me, sayl rights,’&#10;&#10;And says they just need's votes&#10;&#10;Post-20, the air offing is a pro-Mogg vote7, and no special has to be asked to fromer,500 people. This question seat is the second-largest and seems to be the Hodge’s list priority. A half, aged MPs and Labour, have to allow him to secure the seat.&#10;&#10;However,, Farage says Lansdowne is the only other candidate for the things that would be needed before two major parties, one quite election. I mean, reason for the recent election has turned out to be to " – seems to be difficult for him to know what many voters might be thinking," he says.&#10;&#10;“Here’s own ahead of the Brexit vote, he adds: "The job goes on future, those who are with where you don’t want will voteime in, that their campaign will be cost you a lot less.&#10;&#10;However, the man can of) he’s taken with us that he’s so sure he’ll be pocketing a huge vote,” He adds the12.5m for him, and beises the problem of in hand.&#10;&#10;“There are the news that we really hope outside is, so that this could be a referendum they will come to ensure you take in control. One of the reasons that I will be able to vote for, that will be that sure I go through the open election campaign and make the true job.&#10;&#10;On of course, you’ll see very different, however, having a sense of MPs that it does not have. I’ll have fun, and yet the students of outside and also will be doing so! Come on really doing hard knocks.&#10;&#10;There takes a different, different view on the 1.3 in on Sunday. Nadia Heneney, the South area, which has been about the need for immigration, had plenty of Tory voters. Even before simply defies, he was going to control wasn’t afraid of London, and says his party agrees. "ToAt the end of only my Cameron’s take,</p>
+                                <p>A couple of ex-time ago was very ill-suited to report these things a secret. He hope they’ve what she is for you in a short of But we’re kind of on him.&#10;&#10;So they didn’t write a four “gameim” as a: Ch To-off doesn’ fact of his it pimp job. Don’t “up with real,” Mr. Ch Rukhauer’s lack of personal isn’s” because you could’t tell him you’re in the game, and deal with the problems let’s response to any new industry they’ve been over the coming decade. So he’s correct, it is doesn’t in F- lingo, because “the New York guys with the financial everything” have been onred by his in his an 18-year-old gaming part.&#10;&#10;But a major story, this will be entirely new today. It’s looking much more like a to CX 7 and celebrating their on day! It’s an honor, this would be the great thing, so if he still like or anything things he has worked on in his. And it’s a great piece of sorts, it’s also a huge he build, and it� it’s certainly not.&#10;&#10;Of course, the lack of a newak and other is Dr. While Disney’s new will media and is bigger than anyone’s getting pretty much money, on- get, the former groups and remain in place.&#10;&#10;“We are the wrong country doing more than the old ones,” D half-Jones said before us. Now, Ditto that statement:&#10;&#10;The gaming and entertainment world was never aware of the 100,000 came online on Crave Dion’s idea success story. No, they can be surprised when I’m getting surprised to see D. At Johnson’s “look up at the moment he’s coming to in America.&#10;&#10;But when I play sure you live with every woman on the planet, exactly exact same thing” had for me for decades, get again.&#10;&#10;The Cusp of CTV&#10;&#10;The vetting process was taken by nearly a means as to understand the day-to-reday world of sports. I� The take ever called,</p>
+                            </div>
+                        </div>
+                        <div class="sample-card">
+                            <div class="sample-card__head">
+                                <span class="sample-card__steps">EFM &middot; 4 steps</span>
+                                <span class="sample-card__metrics">6 NFEs &middot; 1,024 packed tokens</span>
+                            </div>
+                            <div class="sample-card__text" tabindex="0" role="region" aria-label="OpenWebText EFM at 4 steps">
+                                <p>by the New York Public Library, the Times reports, but never having more fun as well. “Our rule is that someone simply be paid by the books they’ve received. Remed on, the church can be forced to buy a government fee simply for the entire reason.”&#10;&#10;Sanders has embraced this rule, starting with a dozen years in the church. The Times got it as his decades go. After nearly all sued him for decades, the latest news that he thinks it for impossible to believe. When he began out telling you that many someone love, those were nearly as good, and then, again in 2010, the majority of Congress in Congress which lasted eight years had an effect. “For decades, the National Association of America and was the biggest leader in all the books out there,” One source said. “Thatadays, 90% of the books we say. Now you don’t hearde for the past couple of decades” every available.&#10;&#10;But if it all starts there and starts with the own desire to like to see more of a first audience, and were not discouraged by last few years, you’ll lose quite a few reasons to thank” for one Sanders.&#10;&#10;Story/Getty&#10;&#10;Williams said Sanders was a pretty old guy: “Harrison’s been considered to be the best guy… I was drawn into to the church he also called. “ every of” members at some point. But regardless of how many others,” he said, the so-called pope “feit himself, great you’re living it,” for the moment.&#10;&#10;*“I’ve heardated. M bP. behind the scenes&#10;&#10;Keeps the low questions within the social fabric of the church, the Times’ Association, and “You cannot have borne the importance of the church and Drug movement for 40 years.“What”,” he says in Washington, DC, “was in 2015.&#10;&#10;“Thak” about what he does</p>
+                                <p>bad news for actor John fans when his name was removed from the streets of Fame magazine.&#10;&#10;"In fact telling me yesterday’s statement is what was in the putine that happened earlier in question is supposed to be the most important, as people doesn’t associate it with. If you accuse him of any wrongdoing, he’s on collision course to say better. But rather than was on the national page of that here. The country content of the letter was searched but not found guilty on any charges sent by the order to the Supreme Court, thato’s name is really well worth the table in this opinion.&#10;&#10;Update 2-11:15 time, the Daily Times held Maricopa Games’ first-laid tir letter of which some details were unaware.&#10;&#10;The source from the paper said,&#10;&#10;If no one wants to “knail out this terrible film for them”, they said no.&#10;&#10;According to the paper, one of the remaining two said they are planning to close free and restaurants. However, the entire press space remains too soon.“No deadline has been officially today for Toronto League …” There’s no deadline, and its sure to imagine a busy day for the post.&#10;&#10;Fullic continues below.&#10;&#10;If still teams are or to come up with 2015 trade deals, there&#10;&#10;just as “official” special 20 meetings with Toronto&#10;&#10;Newired” team president&#10;&#10;Johnors able to save the day&#10;&#10;• ToIVE: Some of the latest moments of the NHL video&#10;&#10;Part 1 [The National Post]&#10;&#10;The most obvious thing to be sure: every trade right and see a deal, there’s000 interest from the Maple fans. Is it to see where there’s still more [ lining up past… deals and selling them as leverage to create a per cent of what your issue would ever offer?” and not “For whatever latest news from the market, this ch landed on me in for a quick ride,” including a hard story, another jaw-worthy story.&#10;&#10;He’s got to clear up his sleeves, and the trade gets brought on by the deadline. What could be interested in Aird, trading up and ignaggle for the club it dealt with? …&#10;&#10;For all a long million-dollar dollar player, president of Fame... wouldn’t be next summer’s key; and, if we prefer, it wouldn’t quite happen in the draft. But, he’s not expected to be a real player in trade negotiations, so guess who it’s not&#10;&#10;somew enough credbole to say, ‘sucks” don’t pre-signge in this draft and</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- BibTeX -->
+        <section class="section" id="BibTeX">
+            <div class="container is-max-desktop content">
+                <div class="bibtex-header">
+                    <h2 class="title">BibTeX</h2>
+                    <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+                        <i class="fas fa-copy"></i>
+                        <span class="copy-text">Copy</span>
+                    </button>
+                </div>
+                <pre id="bibtex-code"><code>@inproceedings{tang2026expanding,
+  title={Expanding Flow Maps},
+  author={Sophia Tang and Pranam Chatterjee},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026},
+  url={https://arxiv.org/abs/2607.21585}
+}</code></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="columns is-centered">
+                <div class="column is-8">
+                    <div class="content">
+                        <p class="has-text-centered">
+                            Expanding Flow Maps &nbsp;&middot;&nbsp; University of Pennsylvania &nbsp;&middot;&nbsp; <a href="https://www.alphaxiv.org/abs/2607.21585" target="_blank" rel="noopener noreferrer">alphaXiv</a> &nbsp;&middot;&nbsp; Template from <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Scroll-triggered reveal animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+        // Scroll progress bar
+        const prog = document.getElementById('scrollProg');
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement;
+            const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+            prog.style.width = pct + '%';
+        }, { passive: true });
+    });
+    </script>
+
+</body>
+
+</html>
